@@ -161,7 +161,7 @@ h1{font-size:clamp(36px,6vw,52px)}
   .go{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;border:0;background:none;text-align:start;padding:10px 0 10px 12px;min-height:88px}
   .go svg{width:56px;height:56px}
   .go span{display:block;font-size:14px}
-  .go strong{display:block;font-weight:700;line-height:1.25}
+  .go strong{display:block;font-weight:700;line-height:1.25;margin-bottom:3px}
   .go:focus-visible,.tick:focus-visible{outline-color:var(--pink);outline-offset:-5px}
   .tick{border:0;background:none;display:grid;place-items:center;padding:0 10px 0 0}
   .tick i{width:34px;height:34px;border:3px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center}
@@ -431,7 +431,7 @@ const drawMap = () => {
     W.map((w,i)=>`<button type="button" class="stop" data-i="${i}" style="left:${m.pts[i][0]/m.w*100}%;top:${m.pts[i][1]/m.h*100}%">${art(i)}<b>${w.n}</b><u>${CHECK}</u></button>`).join('');
 };
 const rows = W.map((w,i)=>{ if(!w.g) return null; const li=document.createElement('li');
-  li.innerHTML = `<button type="button" class="go" data-i="${i}">${art(i)}<span><em class="tag" style="font-style:normal">Up next</em><span>${w.r.match(/pages \d+ to \d+/)[0].replace('p','P')}, about ${w.t} minutes</span><strong>${w.c}</strong><span class="num"></span></span></button><button type="button" class="tick" data-t="${i}"><i>${CHECK}</i><b>Quiz</b></button>`; return li; });
+  li.innerHTML = `<button type="button" class="go" data-i="${i}">${art(i)}<span><em class="tag" style="font-style:normal">Up next</em><strong>${w.c}</strong><span class="num"></span><span>About ${w.t} minutes</span></span></button><button type="button" class="tick" data-t="${i}"><i>${CHECK}</i><b>Quiz</b></button>`; return li; });
 let placed = '';
 const paint = () => {
   const now = nextUp(), pages = S.p.reduce((a,b)=>a+b,0), done = READ.filter(i=>S.d[i]).length;
@@ -463,7 +463,7 @@ const paint = () => {
   READ.forEach(i=>{
     const w=W[i], li=rows[i]; li.classList.toggle('done',!!S.d[i]); li.classList.toggle('now',i===now);
     li.querySelector('.tag').style.display = i===now?'':'none';
-    li.querySelector('.num').textContent = `${S.p[i]} of ${w.g} pages`+(S.q[i]?`, quiz ${S.q[i]} of ${QUIZ[i].length}`:'');
+    li.querySelector('.num').textContent = !S.p[i]||S.d[i] ? `${w.g} pages` : `${S.p[i]} of ${w.g} pages`;
     li.querySelector('.tick').setAttribute('aria-label',(S.d[i]?'Done. Take the quiz again: ':'Take the quiz: ')+w.c);
   });
   /* Mission card */
