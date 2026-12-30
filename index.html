@@ -104,7 +104,11 @@ h1{font-size:clamp(36px,6vw,52px)}
 .log button{height:52px;border-radius:14px;border:3px solid var(--ink);background:var(--mist);font-size:26px;line-height:1;font-weight:700}
 .log input{height:52px;width:100%;text-align:center;font-size:22px;font-weight:700;border:3px solid var(--ink);border-radius:14px;background:#fff;appearance:textfield;-moz-appearance:textfield}
 .log input::-webkit-inner-spin-button{display:none}
-#doneBtn[aria-pressed=true]{background:#7dffb0}
+#quizBox{display:grid;gap:10px}
+#quizNote{font-size:15px}
+#quizBox.done{background:#7dffb0;border:3px solid var(--ink);border-radius:14px;padding:12px 14px}
+#quizBox.done #quizNote{order:-1;font-weight:700}
+#quizBox.done .chunky{background:#fff;box-shadow:none;font-size:17px;min-height:46px}
 #left{display:grid;gap:8px}
 #left button{min-height:48px;text-align:start;border:3px solid var(--ink);border-radius:12px;background:var(--mist);padding:8px 14px;font-weight:500}
 @media(min-width:640px) and (max-width:979px){
@@ -133,7 +137,10 @@ h1{font-size:clamp(36px,6vw,52px)}
           <button type="button" id="more" aria-label="One page more">+</button>
           <span id="goal">Goal: 8</span>
         </div>
-        <button type="button" class="chunky" id="doneBtn" aria-pressed="false">Mark chapter done</button>
+        <div id="quizBox">
+          <button type="button" class="chunky" id="quizBtn">Take the quiz</button>
+          <p id="quizNote"></p>
+        </div>
         <div id="left" hidden></div>
       </div>
     </section>
@@ -142,7 +149,7 @@ h1{font-size:clamp(36px,6vw,52px)}
   .weeks{background:var(--deep);padding:40px 0 44px}
   .weeks h2{font-size:34px;margin-bottom:18px}
   .weeks ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
-  .weeks li{display:grid;grid-template-columns:minmax(0,1fr) 60px;background:#fff;color:var(--ink);border-radius:16px;overflow:hidden}
+  .weeks li{display:grid;grid-template-columns:minmax(0,1fr) 72px;background:#fff;color:var(--ink);border-radius:16px;overflow:hidden}
   .weeks li.now{box-shadow:0 0 0 4px var(--pink)}
   .weeks li.done{background:var(--sun)}
   .go{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;border:0;background:none;text-align:start;padding:10px 0 10px 12px;min-height:88px}
@@ -150,10 +157,13 @@ h1{font-size:clamp(36px,6vw,52px)}
   .go span{display:block;font-size:14px}
   .go strong{display:block;font-weight:700;line-height:1.25}
   .go:focus-visible,.tick:focus-visible{outline-color:var(--pink);outline-offset:-5px}
-  .tick{border:0;background:none;display:grid;place-items:center}
+  .tick{border:0;background:none;display:grid;place-items:center;padding:0 10px 0 0}
   .tick i{width:34px;height:34px;border:3px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center}
   .tick svg{width:24px;height:24px;visibility:hidden}
-  .tick[aria-checked=true] svg{visibility:visible}
+  .tick svg{visibility:visible}
+  .tick b{border:3px solid var(--ink);border-radius:10px;background:var(--sun);padding:6px 9px;font-size:14px;line-height:1.2}
+  .tick i,.done .tick b{display:none}
+  .done .tick i{display:grid}
   </style>
   <section class="weeks">
     <div class="wrap">
@@ -162,6 +172,30 @@ h1{font-size:clamp(36px,6vw,52px)}
     </div>
   </section>
 </main>
+<style>
+#quiz{width:min(620px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:4px solid var(--ink);border-radius:22px;background:#fff;color:var(--ink);overflow:auto}
+#quiz::backdrop{background:#0f0647cc}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--deep);color:#fff;padding:12px 12px 12px 20px;position:sticky;top:0}
+.qtop p{font-weight:500;line-height:1.3}
+.qtop button{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:#ffffff22;font-size:24px;line-height:1}
+.qbar{height:8px;background:var(--mist)}.qbar i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.qbody{padding:22px 20px 24px;display:grid;gap:14px}
+.qbody h2{font-size:26px;line-height:1.15}.qbody h2:focus{outline:0}
+.opts{display:grid;gap:10px}
+.opts button{min-height:56px;text-align:start;border:3px solid var(--ink);border-radius:14px;background:var(--mist);padding:10px 16px;font-weight:500;line-height:1.35}
+.opts button:disabled{cursor:default;color:var(--ink);opacity:1}
+.opts .right{background:#7dffb0}.opts .wrong{background:#ffc2dc}
+.opts small{display:block;font-size:14px;font-weight:700}
+#quiz :focus-visible{outline-color:var(--pink)}
+.say{background:var(--mist);border-radius:14px;padding:12px 14px}
+.score{font-family:"Lilita One",Rubik,Impact,sans-serif;font-size:56px;line-height:1}
+.qbody ul{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+</style>
+<dialog id="quiz" aria-labelledby="qhead">
+  <div class="qtop"><p id="qname"></p><button type="button" id="qclose" aria-label="Close the quiz">&times;</button></div>
+  <div class="qbar"><i id="qfill"></i></div>
+  <div class="qbody" id="qbody"></div>
+</dialog>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -235,9 +269,108 @@ const seg = (p,i) => { const a=p[i-1]||p[i], b=p[i], c=p[i+1], d=p[i+2]||c;
 /* Coins for the prize jar: a full pile that slides up as she reads */
 $('coins').innerHTML = `<rect x="0" y="36" width="100" height="90" fill="#f0b400"/>` + [0,1,2,3,4,5,6].map(r=>[0,1,2,3,4,5].map(c=>`<circle cx="${6+c*18+(r%2?9:0)}" cy="${34+r*13+(c*7+r*3)%5}" r="10" fill="#ffd91a" stroke="#0f0647" stroke-width="2.5"/>`).join('')).join('');
 
-/* State: p = pages logged, d = chapter done, a = pages filled in by the tick, t = last save time */
-let S = {p:Array(13).fill(0), d:Array(13).fill(0), a:Array(13).fill(0), t:0}, sel = 0;
-const clean = o => ({p:W.map((w,i)=>w.g?Math.max(0,Math.min(99,Math.trunc(+o?.p?.[i])||0)):0), d:W.map((w,i)=>w.g&&o?.d?.[i]?1:0), a:W.map((w,i)=>w.g&&o?.a?.[i]?1:0), t:+o?.t||0});
+/* Quizzes, by week. Each one: question, answers with the right one first, explanation */
+const QUIZ = {
+0:[
+  ["Who was \"rich dad\"?", ["The father of the author's best friend, Mike", "The author's own father", "A teacher at the school the author went to"], "Rich dad was Mike's father. The author calls his own father \"poor dad.\""],
+  ["How did poor dad see money?", ["He said it didn't matter, but he struggled to pay for things", "He talked about it all the time and always had plenty of it", "He wanted the author to skip school and get rich"], "Poor dad was highly educated, but money was always tight at home."],
+  ["What does \"financial literacy\" mean in this book?", ["Understanding and speaking the language of money", "Reading a lot of books about famous people who got rich", "Being able to count cash quickly"], "Literacy means being good at something. Here, that something is money."],
+  ["What does the author think about school?", ["It matters, but it's only one place to learn", "It's a waste of time if you want to be rich", "It teaches you everything you need about money"], "He calls education the foundation of success. He just thinks most money skills are learned outside school."],
+  ["Why does he bring up learning to ride a bike?", ["Some things you learn by trying, falling and trying again", "Renting out bikes makes a good first business", "A bike is the first thing you should save for"], "Money skills are like that too. You learn them by doing."]
+],
+1:[
+  ["What does the author say about being a genius?", ["Everyone has a talent, and no one has to be good at everything", "Only people who get top grades in school can be called geniuses", "A genius is someone who is great at every subject"], "He says a genius is great at something, and can be average at other things."],
+  ["How did the author learn best?", ["By trying something first, then reading about it", "By reading everything about it first, then trying it", "By listening to long lessons in class"], "He played baseball first and read about it later. That was his winning formula."],
+  ["How did his friend Andy learn best?", ["By reading and studying first", "By playing first and reading later", "By drawing pictures of everything"], "Andy loved books. Different people have different winning formulas."],
+  ["What does it mean to be \"people smart\"?", ["You understand and get along with others", "You always know the right answer when the teacher calls on you", "You know a lot of famous people"], "The book calls this interpersonal intelligence."],
+  ["Which one shows that someone is \"self smart\"?", ["Thinking before you talk back when you're angry", "Making lots of new friends when you go to a party", "Doing hard math in your head"], "Being self smart means knowing and handling your own feelings."],
+  ["What was wrong with the IQ tests at the author's school?", ["They measured only one kind of smart", "They were much too short", "They were only given to the best students"], "He says those tests mostly measured skill with words. There are many other ways to be smart."],
+  ["What is a \"winning formula\"?", ["The mix of learning styles that works best for you", "A secret math rule for doubling the money you have", "A secret trick for getting better grades"], "Once you know how you learn best, you can use it to learn about money too."],
+  ["Why is \"How can I afford it?\" better than \"I can't afford it\"?", ["It gets your brain looking for a solution", "It's a more polite thing to say", "It means you already have the money"], "One sentence stops you from thinking. The other one gets you started."]
+],
+2:[
+  ["What is the \"old rule\" for being successful?", ["Study hard, get a good job and make lots of money", "Start your own business while you're still a kid", "Save every dollar and never spend it"], "The author says a job can earn you a living, but it isn't the only way to make money."],
+  ["What is the \"Rat Race\"?", ["Working more and more to earn more, until you burn out", "Racing to finish school and find a job before all your friends do", "Two companies trying to sell the same thing"], "In the Rat Race, you're always working for the next paycheck."],
+  ["What did the author notice about the rich kids at his school?", ["Money was something they could talk about at home", "They always got the best grades", "Their parents never let them ask about money"], "In his own house, people whispered about money, if they talked about it at all."],
+  ["What was wrong with the boys' first moneymaking plan?", ["They made their own coins, which is against the law", "They forgot to tell people what they were trying to sell", "They spent all the money before they could share it"], "That's called counterfeiting. His dad still praised them for being creative."],
+  ["Poor dad said not to take risks with money. What did rich dad say?", ["Learn to manage risks", "Take every risk you can", "Let other people take the risks"], "Rich dad didn't want him to be careless. He wanted him to learn how to handle risk."],
+  ["Poor dad said to study hard to find a good company to work for. What did rich dad say?", ["Study hard to find a good company to buy", "Don't study, just start working", "Study hard to become a teacher"], "Same advice about studying, but with a very different goal."],
+  ["Why can it help to have a business partner?", ["One person's idea can lead to another", "You never have to talk about problems", "Your partner has to do all of the hard work"], "You can bounce ideas off each other, and it can be more fun too."]
+],
+3:[
+  ["What was the author's first job?", ["Dusting and stacking cans in a store", "Selling newspapers on the street before school", "Washing dishes in a restaurant"], "He worked weekends at one of rich dad's stores. He found it very boring."],
+  ["How much did rich dad pay him at first?", ["Ten cents an hour", "One dollar an hour", "Five dollars an hour"], "Even back in 1956, that wasn't much money."],
+  ["What did he do when he was fed up with the job?", ["He told rich dad what was bothering him", "He quit and went home without telling anyone", "He asked his own dad to complain for him"], "Rich dad was pleased that he spoke up."],
+  ["What does the donkey chasing the carrot stand for?", ["People who keep chasing money and never feel they have enough", "Workers who are too lazy to finish the job they were hired to do", "Animals that help people earn money"], "The toys we want get bigger and more expensive, so the chase never ends."],
+  ["What does \"work to learn, not to earn\" mean?", ["Choose work for what it teaches you, not only for the pay", "Never let anyone pay you for your work", "Wait until you finish all of your schooling before you start working"], "Rich dad thought what you learn on a job is worth more than the paycheck."]
+],
+4:[
+  ["After the author stood up to him, what did rich dad offer to pay?", ["Nothing at all", "Twice as much as before", "A share of the store"], "He wanted the boys to stop thinking about a paycheck and start looking for opportunities."],
+  ["Why was the store getting rid of the comic books?", ["They hadn't sold", "They were missing pages", "Parents had complained about them"], "The store sent back part of the cover to get its money back. The rest was going to be thrown away."],
+  ["What business did the boys start with the comics?", ["A reading room that kids paid to get into", "A shop that sold the comics again for half price", "A club that mailed them to other towns"], "It cost ten cents to come in and read as many as you could in two hours."],
+  ["What did the boys have to promise to get the comics?", ["To keep working at the store and not resell them", "To give the store half of all the money they made from them", "To let the store's workers read them for free"], "They kept their promise, and that kept the business going."],
+  ["How did the business make money when the boys weren't there?", ["They hired Mike's sister to run it", "They left a box by the door for kids to drop coins in", "Rich dad took care of it for them"], "That's what the book means by having your money work for you."]
+],
+5:[
+  ["What is earned income?", ["Money you get for working", "Money you get from renting out a building", "Money you get from stocks"], "A paycheck is earned income."],
+  ["Which one is passive income?", ["Rent from an apartment you own", "Pay for babysitting your neighbor on Friday night", "A paycheck from a store"], "Passive income keeps coming in even when you aren't working."],
+  ["Where does portfolio income come from?", ["Stocks and bonds", "Working extra hours", "Your allowance"], "Stocks and bonds are called paper assets."],
+  ["How does rich dad explain an asset?", ["It puts money in your pocket", "It costs a lot of money", "It's something you really like owning"], "If it brings in money regularly, it's an asset."],
+  ["What is a liability?", ["Something that takes money out of your pocket", "Something you own that makes you money every month", "Money you put away for later"], "Money you owe is a liability too."],
+  ["Why did rich dad call his own house a liability?", ["It cost him money and didn't bring any in", "It was too small for his family and too far from town", "It was too far from his work"], "Bills, repairs and taxes all take money out. Many people disagree with him, but that's how he saw it."],
+  ["What is a \"doodad\"?", ["Something that loses value as soon as you buy it", "A small business you can run from home after school", "An old coin that's worth more than it looks"], "Phones and gadgets are good examples. A newer one always comes out."]
+],
+7:[
+  ["What are the two parts of a financial statement?", ["An income statement and a balance sheet", "A savings account and a credit card statement", "A price list and a receipt"], "Together, they show how you're doing with money."],
+  ["What does an income statement show?", ["Money coming in and money going out", "Everything you own and everything you owe", "How much your things cost when they were new"], "Money in is income. Money out is expenses."],
+  ["What goes on a balance sheet?", ["Assets and liabilities", "Income and expenses", "Work hours and pay"], "It's a snapshot of what you have and what you owe at one moment."],
+  ["What is cash flow?", ["The pattern of money coming in and going out", "The amount of cash that a bank keeps locked in its safe", "The money you find when you clean your room"], "Looking at cash flow shows you which way your money is going."],
+  ["How do you find your net worth?", ["Take your assets and subtract your liabilities", "Add up your income and all of your expenses", "Multiply your weekly pay by 52"], "If you owe more than you have, your net worth is negative."],
+  ["What's a good way to find out where your money goes?", ["Write down everything you buy and keep the receipts", "Carry only large bills in your wallet", "Ask a friend to guess how much you usually spend in a week"], "Seeing it on paper makes you think twice before you buy."]
+],
+8:[
+  ["What did rich dad think about games?", ["They're a lot like real life", "They're only for little kids", "They take time away from learning"], "He told the boys that the more they played, the richer they would become."],
+  ["In Monopoly, you get $200 each time you go around the board. What is that like?", ["Getting a salary", "Paying rent", "Buying a house"], "It's like earned income. What matters is what you do with it next."],
+  ["What does it mean to be on the \"Fast Track\"?", ["Your assets are earning money for you", "You get a bigger paycheck every single year", "You finish your work before everyone else"], "It's the opposite of the Rat Race."],
+  ["Why doesn't a raise always get people out of the Rat Race?", ["They buy more things and get bigger bills", "They have to give the money back at the end of the year", "They stop going to work"], "More money often leads to more spending, so they end up in the same place."],
+  ["Why are money games good practice?", ["You can learn from choices without losing real money", "You always win in the end if you just keep playing long enough", "You can trade the game money for real money"], "You can get years of experience in a few hours."],
+  ["What mistake does the author see players make the most?", ["They don't notice a great opportunity right in front of them", "They get out of the Rat Race too quickly", "They spend too much time reading the rules before they play"], "He says it happens in real life too."],
+  ["Which one is a money \"field trip\" from the book?", ["Planning a week of groceries and shopping for them", "Visiting a natural history museum", "Spending a day at the beach"], "These trips let you see how money works in real life."],
+  ["Rich dad said a banker won't ask for your report card. What will the banker ask for?", ["Your financial statement", "A list of your hobbies", "A letter from your teacher"], "It shows the banker how you handle money."]
+],
+9:[
+  ["What's better about a dog-walking business than walking one dog yourself?", ["It can earn money even when you aren't the one walking", "The dogs are usually calmer and much easier to walk in a group", "You don't need to find any customers"], "With friends helping, the business can earn while you do something else."],
+  ["What skill should future business owners learn early?", ["Selling", "Typing", "Memorizing"], "You can practice it in almost any store, and it helps in every kind of business."],
+  ["What did rich dad teach the author about \"exchange\"?", ["To get what you want, give something of value", "Always try to get more than you give", "Only trade with people you have known for a long time"], "The author gave his work, and in return rich dad taught him about money."],
+  ["You dream of having your own clothing line. Which first job fits best?", ["Working in a clothing store", "Any job, as long as it pays the most", "No job until you can open a store"], "That's working to learn. You'd see how the business runs."],
+  ["What is a mentor?", ["Someone who guides you and gives you honest advice", "Someone who lends you money to start a business", "Someone who does all of your work for you when you're busy"], "Rich dad was the author's mentor."],
+  ["Why is the money you take home less than your pay times your hours?", ["Taxes and other amounts come out first", "Your boss keeps part of it as a tip", "Paychecks are rounded down to save time"], "The book mentions taxes, Social Security and Medicare."],
+  ["What should you do while you look for a job?", ["Tell your parents about every step", "Keep it a secret until you get hired", "Look for jobs where you work alone at night"], "The book says to be careful, and never to work alone or late at night."]
+],
+10:[
+  ["What are the three piggy banks for?", ["Charity, savings and investments", "Food, clothes and games", "School, trips and presents"], "Rich dad gave each piggy bank its own job."],
+  ["What is the savings piggy bank for?", ["Having money put away for a \"rainy day\"", "Buying the newest phone", "Getting rich as fast as you possibly can"], "It's there to keep you safe if something unexpected happens."],
+  ["Which piggy bank did rich dad say builds the most wealth?", ["Investments", "Savings", "Charity"], "Investments usually earn more than a savings account, but they also come with risk."],
+  ["What is the interest on a savings account?", ["Extra money the bank adds to what you saved", "The price you pay to open the account", "A tax on your allowance"], "It's a percentage of the money in your account. It's usually a small amount."],
+  ["What does \"pay yourself first\" mean?", ["Put money into your assets before you pay for other things", "Buy yourself a treat with part of the money every time you get paid", "Ask for your allowance before you do your chores"], "The young woman in the book's example does it even when money is a little short."],
+  ["What does \"return on investment\" tell you?", ["How much you earned compared with what you put in", "How much cash you have in your wallet", "How many years you have to keep your money in a bank account"], "People often shorten it to ROI."]
+],
+11:[
+  ["What did rich dad say you need to know about debt?", ["The difference between good debt and bad debt", "That all debt is bad and you should never borrow money", "That debt doesn't matter if you're rich"], "Some debt helps you buy assets. Some only costs you money."],
+  ["Which one could be good debt?", ["A loan for a building that brings in rent", "A loan for a new pair of sneakers", "A credit card bill from a day of shopping at the mall"], "Good debt helps you buy something that puts money in your pocket."],
+  ["Why is it easy to spend too much with a credit card?", ["You don't see real money leaving your hand", "Things cost less when you use a card", "The bank pays the bill for you"], "Swiping a card is so easy that it hardly feels like paying."],
+  ["What happens if you pay only the minimum on a credit card?", ["Interest adds up and you pay much more", "The rest of the bill goes away", "You finish paying sooner"], "In the book's example, a TV could take 30 years to pay off."],
+  ["How can a credit card help you if you use it wisely?", ["It can build a good credit rating", "It gives you free money every month", "It means you never have to save"], "Paying on time shows banks that you can be trusted with a loan."],
+  ["What does the author say about friends and mentors?", ["Choose them wisely, because they shape your future", "Choose the ones who have the most money and nicest things", "You won't need any if you work hard"], "He looked at the six people he spent the most time with and saw his future."],
+  ["What does the author call our strongest asset?", ["Our minds", "Our homes", "Our savings"], "A trained mind can spot opportunities other people miss."]
+]
+};
+const need = i => Math.ceil(QUIZ[i].length*.8);
+/* State: p = pages logged, q = best quiz score, d = chapter done (quiz passed), t = last save time */
+let S = {p:[], q:[], d:[], t:0}, sel = 0;
+const whole = (n,max) => Math.max(0,Math.min(max,Math.trunc(+n)||0));
+const doneBy = q => W.map((w,i)=>w.g&&q[i]>=need(i)?1:0);
+const clean = o => { const q=W.map((w,i)=>w.g?whole(o?.q?.[i],QUIZ[i].length):0); return {p:W.map((w,i)=>w.g?whole(o?.p?.[i],99):0), q, d:doneBy(q), t:+o?.t||0}; };
 const leftBefore = i => READ.filter(k=>k<i&&!S.d[k]);
 const passed = i => W[i].g ? S.d[i] : !leftBefore(i).length;
 /* On this device: the code from the link, the last known progress, and changes not yet confirmed as saved */
@@ -252,7 +385,7 @@ const call = async save => {
   const o = await r.json(); if(o.error) throw Object.assign(new Error(o.error),{code:o.error}); return o;
 };
 const take = o => { S = clean(o); box.set('state',S); if(typeof o.name==='string'&&o.name) $('title').textContent = document.title = o.name+"'s money quest"; overlay(); };
-const overlay = () => { for(const i in unsent) [S.p[i],S.d[i],S.a[i]] = unsent[i]; };
+const overlay = () => { for(const i in unsent) [S.p[i],S.q[i]] = unsent[i]; S.d = doneBy(S.q); };
 const showSaved = () => { const n=Object.keys(unsent).length;
   $('saved').textContent = state==='code' ? 'This link is incomplete, so nothing will save. Ask for the full link.' :
     state==='failed' ? (n?'Not saved yet. Check your internet. Trying again soon.':"Can't load your progress. Check your internet. Trying again soon.") :
@@ -260,18 +393,18 @@ const showSaved = () => { const n=Object.keys(unsent).length;
     S.t ? 'Saved '+new Date(S.t).toLocaleString('en-US',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'Progress saves by itself'; };
 const sync = async () => {
   clearTimeout(timer); if(busy||state==='code') return;
-  busy=true; const sent={...unsent}, list=Object.keys(sent).map(i=>[+i,...sent[i]]); showSaved();
+  busy=true; const sent={...unsent}, list=Object.keys(sent).map(i=>({week:+i,pages:sent[i][0],quiz:sent[i][1]})); showSaved();
   try {
     const o = await call(list.length?list:undefined);
     for(const i in sent) if(unsent[i]===sent[i]) delete unsent[i];
-    box.set('unsent',unsent); state='ok'; wait=2000; take(o);
+    box.set('changes',unsent); state='ok'; wait=2000; take(o);
     if(Object.keys(unsent).length) timer=setTimeout(sync,300);
   } catch(e) {
     if(e.code==='code') state='code'; else { state='failed'; timer=setTimeout(sync,wait); wait=Math.min(wait*2,60000); }
   }
   busy=false; paint();
 };
-const mark = i => { unsent[i]=[S.p[i],S.d[i],S.a[i]]; box.set('unsent',unsent); clearTimeout(timer); timer=setTimeout(sync,600); };
+const mark = i => { unsent[i]=[S.p[i],S.q[i]]; box.set('changes',unsent); clearTimeout(timer); timer=setTimeout(sync,600); };
 
 /* Build once */
 const wideQ = matchMedia('(min-width:640px)');
@@ -286,7 +419,7 @@ const drawMap = () => {
     ${m.dec.map(d=>`<g transform="translate(${d[1]} ${d[2]}) scale(${s})">${DEC[d[0]]}</g>`).join('')}</svg>` +
     W.map((w,i)=>`<button type="button" class="stop" data-i="${i}" style="left:${m.pts[i][0]/m.w*100}%;top:${m.pts[i][1]/m.h*100}%">${art(i)}<b>${w.n}</b><u>${CHECK}</u></button>`).join('');
 };
-$('list').innerHTML = W.map((w,i)=>`<li${w.g?'':' style="grid-template-columns:minmax(0,1fr)"'}><button type="button" class="go" data-i="${i}">${art(i)}<span><span>Week ${i+1}, ${span(i)}</span><strong>${w.c}</strong><span class="num"></span></span></button>${w.g?`<button type="button" class="tick" role="checkbox" aria-checked="false" aria-label="${w.c}, done" data-t="${i}"><i>${CHECK}</i></button>`:''}</li>`).join('');
+$('list').innerHTML = W.map((w,i)=>`<li${w.g?'':' style="grid-template-columns:minmax(0,1fr)"'}><button type="button" class="go" data-i="${i}">${art(i)}<span><span>Week ${i+1}, ${span(i)}</span><strong>${w.c}</strong><span class="num"></span></span></button>${w.g?`<button type="button" class="tick" data-t="${i}"><i>${CHECK}</i><b>Quiz</b></button>`:''}</li>`).join('');
 const paint = () => {
   const now = nowWeek(), pages = S.p.reduce((a,b)=>a+b,0), done = READ.filter(i=>S.d[i]).length;
   $('pageCount').textContent = `${pages} of ${TOTAL}`;
@@ -308,8 +441,8 @@ const paint = () => {
   document.querySelectorAll('.trail').forEach((t,i)=>t.setAttribute('stroke',passed(i)?Y:'#fff'));
   [...$('list').children].forEach((li,i)=>{
     const w=W[i]; li.classList.toggle('done',!!(w.g&&S.d[i])); li.classList.toggle('now',i===now);
-    li.querySelector('.num').textContent = w.g ? `${S.p[i]} of ${w.g} pages` : 'Finish anything left, or rest';
-    li.querySelector('.tick')?.setAttribute('aria-checked',!!S.d[i]);
+    li.querySelector('.num').textContent = w.g ? `${S.p[i]} of ${w.g} pages`+(S.q[i]?`, quiz ${S.q[i]} of ${QUIZ[i].length}`:'') : 'Finish anything left, or rest';
+    li.querySelector('.tick')?.setAttribute('aria-label',(S.d[i]?'Done. Take the quiz again: ':'Take the quiz: ')+w.c);
   });
   /* Mission card */
   const w=W[sel];
@@ -321,40 +454,73 @@ const paint = () => {
   const L = w.g?[]:leftBefore(sel);
   $('todo').textContent = w.g ? `${w.r} Plan on about ${w.t} minutes, split into two short sessions.` :
     L.length ? (now>=sel?'Still open. Tap one to finish it:':'No new chapter this week. Use it to finish anything still open:') : 'Nothing left to catch up on. Enjoy the week off.';
-  $('log').hidden = $('doneBtn').hidden = !w.g;
-  $('log').style.display = w.g?'':'none'; $('doneBtn').style.display = w.g?'':'none';
+  $('log').hidden = $('quizBox').hidden = !w.g;
+  $('log').style.display = w.g?'':'none'; $('quizBox').style.display = w.g?'':'none';
   if(w.g){
     if(document.activeElement!==$('pages')||+$('pages').value!==S.p[sel]) $('pages').value=S.p[sel];
     $('goal').textContent = `Goal: ${w.g}`;
-    $('doneBtn').textContent = S.d[sel]?'Done! Tap to undo':'Mark chapter done';
-    $('doneBtn').setAttribute('aria-pressed',!!S.d[sel]);
+    const n=QUIZ[sel].length;
+    $('quizBox').classList.toggle('done',!!S.d[sel]);
+    $('quizBtn').textContent = S.d[sel]?'Take it again':S.q[sel]?'Try the quiz again':'Take the quiz';
+    $('quizNote').textContent = S.d[sel] ? `Chapter done! Best quiz score: ${S.q[sel]} of ${n}` : `Get ${need(sel)} of ${n} right to finish this chapter.`+(S.q[sel]?` Best so far: ${S.q[sel]}.`:'');
   }
   $('left').hidden = !L.length; $('left').style.display = L.length?'':'none';
   $('left').innerHTML = L.map(i=>`<button type="button" data-i="${i}">Week ${i+1}: ${W[i].c}</button>`).join('');
   showSaved();
 };
 const commit = i => { mark(i); paint(); };
-const setPages = n => { S.p[sel]=Math.max(0,Math.min(99,Math.trunc(n)||0)); S.a[sel]=0; };
-const toggle = i => {
-  if(S.d[i]){ S.d[i]=0; if(S.a[i]){S.p[i]=0;S.a[i]=0;} }
-  else { S.d[i]=1; if(!S.p[i]){S.p[i]=W[i].g;S.a[i]=1;} if(i===sel){ $('scene').classList.remove('pop'); void $('scene').offsetWidth; $('scene').classList.add('pop'); } }
-  commit(i);
+const setPages = n => { S.p[sel]=whole(n,99); };
+
+/* The quiz. Questions and answers are shuffled on every try, and a wrong answer shows the right one */
+const mix = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const make = (tag,text,cls) => { const e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; };
+let run = null;
+const openQuiz = i => {
+  if(sel!==i) pick(i);
+  if(!run||run.i!==i||run.over) run = {i, qs:mix(QUIZ[i]).map(([q,o,e])=>({q,e,right:o[0],o:mix(o)})), at:0, got:0, missed:[], over:false};
+  $('qname').textContent = W[i].c; showQuestion(); if(!$('quiz').open) $('quiz').showModal(); $('qhead').focus();
+};
+const showQuestion = () => {
+  const n=run.qs.length, k=run.qs[run.at], b=$('qbody'), h=make('h2',k.q), o=make('div',null,'opts'); h.id='qhead'; h.tabIndex=-1;
+  $('qfill').style.width = run.at/n*100+'%';
+  k.o.forEach(t=>{ const x=make('button',t); x.type='button'; x.onclick=()=>answer(t,o); o.append(x); });
+  b.replaceChildren(make('p',`Question ${run.at+1} of ${n}`),h,o); $('quiz').scrollTop=0; if(k.said) answer(k.said,o,true);
+};
+const answer = (t,o,again) => {
+  const k=run.qs[run.at], ok=t===k.right;
+  if(!again){ k.said=t; ok?run.got++:run.missed.push(k.q); }
+  [...o.children].forEach(x=>{ const y=x.textContent; x.disabled=true; if(y===k.right){ x.className='right'; x.append(make('small',ok?'Correct!':'Right answer')); } else if(y===t){ x.className='wrong'; x.append(make('small','Not quite')); } });
+  const last=run.at===run.qs.length-1, s=make('p',(ok?'Correct! ':'Not quite. ')+k.e,'say'), nx=make('button',last?'See my score':'Next question','chunky');
+  s.setAttribute('role','status'); nx.type='button'; nx.onclick=()=>{ if(last) finish(); else { run.at++; showQuestion(); } $('qhead').focus(); };
+  $('qbody').append(s,nx); $('qfill').style.width=(run.at+1)/run.qs.length*100+'%'; nx.focus({preventScroll:true}); nx.scrollIntoView({block:'nearest'});
+};
+const finish = () => {
+  const {i,got}=run, n=run.qs.length, pass=got>=need(i), first=pass&&!S.d[i]; run.over=true;
+  if(got>S.q[i]){ S.q[i]=got; S.d=doneBy(S.q); if(S.d[i]) S.p[i]=Math.max(S.p[i],W[i].g); commit(i); }
+  const all=READ.every(k=>S.d[k]), h=make('h2',pass?(all?'You finished the whole book!':'You passed!'):S.d[i]?'Good practice!':'Almost there!'), b=$('qbody'); h.id='qhead'; h.tabIndex=-1;
+  b.replaceChildren(h,make('p',`${got} of ${n}`,'score'));
+  b.append(make('p',pass ? (all?'Your money jar is full. You earned $100 to invest!':first?`This chapter is done, and your money jar is now ${$('jarText').textContent}.`:'This chapter was already done. Nice practice.') : S.d[i] ? `This chapter still counts as done. Your best score is ${S.q[i]} of ${n}.` : `You need ${need(i)} of ${n} to finish this chapter. Try again as many times as you want.`));
+  if(run.missed.length){ const u=make('ul'); run.missed.forEach(q=>u.append(make('li',q))); b.append(make('p','Look these up in the book:'),u); }
+  const go=make('button',pass?'Back to the map':'Try again','chunky'); go.type='button'; go.onclick=()=>pass?$('quiz').close():openQuiz(i); b.append(go);
+  if(first){ $('scene').classList.remove('pop'); void $('scene').offsetWidth; $('scene').classList.add('pop'); }
+  $('quiz').scrollTop=0;
 };
 const pick = (i,scroll) => { sel=i; paint(); if(scroll) $('mission').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); };
 $('map').addEventListener('click',e=>{const b=e.target.closest('.stop'); if(b) pick(+b.dataset.i,true);});
-$('list').addEventListener('click',e=>{const t=e.target.closest('.tick'), g=e.target.closest('.go'); if(t) toggle(+t.dataset.t); else if(g) pick(+g.dataset.i,true);});
+$('list').addEventListener('click',e=>{const t=e.target.closest('.tick'), g=e.target.closest('.go'); if(t) openQuiz(+t.dataset.t); else if(g) pick(+g.dataset.i,true);});
 $('left').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) pick(+b.dataset.i);});
 $('less').addEventListener('click',()=>{setPages(S.p[sel]-1);commit(sel);});
 $('more').addEventListener('click',()=>{setPages(S.p[sel]+1);commit(sel);});
 $('pages').addEventListener('input',e=>{ if(e.target.value==='') return; setPages(+e.target.value); commit(sel); });
 $('pages').addEventListener('change',e=>{ setPages(+e.target.value); commit(sel); });
 $('pages').addEventListener('focus',e=>e.target.select());
-$('doneBtn').addEventListener('click',()=>toggle(sel));
+$('quizBtn').addEventListener('click',()=>openQuiz(sel));
+$('qclose').addEventListener('click',()=>$('quiz').close());
 wideQ.addEventListener('change',()=>{drawMap();paint();});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ paint(); sync(); } });
 addEventListener('online',sync);
 S = clean(box.get('state'));
-{ const u=box.get('unsent')||{}; for(const i of READ) if(Array.isArray(u[i])) unsent[i]=u[i].slice(0,3).map(Number); overlay(); }
+{ const u=box.get('changes')||{}; for(const i of READ) if(Array.isArray(u[i])) unsent[i]=[whole(u[i][0],99),whole(u[i][1],QUIZ[i].length)]; overlay(); }
 { const n=nowWeek(); sel = n<0?0 : n>12?(READ.find(i=>!S.d[i])??12) : n; }
 drawMap(); paint(); sync();
 }
