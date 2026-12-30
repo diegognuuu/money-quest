@@ -41,7 +41,7 @@ h1{font-size:clamp(36px,6vw,52px)}
   <div class="wrap">
     <div>
       <h1 id="title">Money quest</h1>
-      <p style="margin-top:8px">Rich Dad Poor Dad for Teens, January 4 to April 4, 2027</p>
+      <p style="margin-top:8px">Rich Dad Poor Dad for Teens</p>
       <p class="prize">Prize: $100 to invest when you finish the book</p>
       <p id="status" style="margin-top:6px;font-weight:500"></p>
     </div>
@@ -67,6 +67,8 @@ h1{font-size:clamp(36px,6vw,52px)}
   </div>
 </header>
 <style>
+#calm{margin-top:6px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:14px 20px;font-size:17px;line-height:1.4}
+#calm strong{font-family:"Lilita One",Rubik,Impact,sans-serif;font-weight:400;font-size:22px;line-height:1.2}
 .play{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);padding-block:14px 36px}
 #map{position:relative;width:100%;aspect-ratio:1000/600}
 #map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -109,8 +111,8 @@ h1{font-size:clamp(36px,6vw,52px)}
 #quizBox.done{background:#7dffb0;border:3px solid var(--ink);border-radius:14px;padding:12px 14px}
 #quizBox.done #quizNote{order:-1;font-weight:700}
 #quizBox.done .chunky{background:#fff;box-shadow:none;font-size:17px;min-height:46px}
-#left{display:grid;gap:8px}
-#left button{min-height:48px;text-align:start;border:3px solid var(--ink);border-radius:12px;background:var(--mist);padding:8px 14px;font-weight:500}
+.tag{display:inline-block;background:var(--pink);color:var(--ink);font-weight:700;font-size:14px;line-height:1.3;border-radius:8px;padding:3px 9px;margin-bottom:6px}
+.tag.quiet{background:var(--mist)}
 @media(min-width:640px) and (max-width:979px){
   #mission{display:grid;grid-template-columns:210px minmax(0,1fr)}
   .scene{height:100%;border-bottom:0;border-inline-end:4px solid var(--ink);align-items:center}
@@ -118,13 +120,16 @@ h1{font-size:clamp(36px,6vw,52px)}
 @media(min-width:980px){.play{grid-template-columns:minmax(0,1fr) 340px;align-items:center}}
 </style>
 <main>
+  <div class="wrap">
+    <div id="calm"><strong id="calmHead">Busy at school? That's okay.</strong><p id="calmText">Don't worry if you fall behind. This plan moves with you, and your $100 will be waiting when you finish.</p></div>
+  </div>
   <div class="wrap play">
-    <div id="map" role="group" aria-label="Quest map with 13 weekly stops"></div>
+    <div id="map" role="group" aria-label="Quest map with 13 stops"></div>
     <section id="mission" aria-labelledby="place">
       <div class="scene" id="scene"></div>
       <div class="body">
         <div>
-          <p id="when" style="font-weight:500">Week 1, January 4 to 10</p>
+          <p id="when" class="tag">Up next</p>
           <h2 id="place">Landing Beach</h2>
         </div>
         <p id="chapter" style="font-weight:700;font-size:18px;line-height:1.3">Introduction</p>
@@ -141,13 +146,14 @@ h1{font-size:clamp(36px,6vw,52px)}
           <button type="button" class="chunky" id="quizBtn">Take the quiz</button>
           <p id="quizNote"></p>
         </div>
-        <div id="left" hidden></div>
       </div>
     </section>
   </div>
   <style>
   .weeks{background:var(--deep);padding:40px 0 44px}
   .weeks h2{font-size:34px;margin-bottom:18px}
+  .weeks ol+h2{margin-top:34px}
+  .weeks .tag{display:inline-block;margin:0 0 4px}
   .weeks ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
   .weeks li{display:grid;grid-template-columns:minmax(0,1fr) 72px;background:#fff;color:var(--ink);border-radius:16px;overflow:hidden}
   .weeks li.now{box-shadow:0 0 0 4px var(--pink)}
@@ -165,10 +171,12 @@ h1{font-size:clamp(36px,6vw,52px)}
   .tick i,.done .tick b{display:none}
   .done .tick i{display:grid}
   </style>
-  <section class="weeks">
+  <section class="weeks" id="path">
     <div class="wrap">
-      <h2>All 13 weeks</h2>
+      <h2 id="todoHead">Your path</h2>
       <ol id="list"></ol>
+      <h2 id="doneHead">Done</h2>
+      <ol id="doneList"></ol>
     </div>
   </section>
 </main>
@@ -201,7 +209,7 @@ h1{font-size:clamp(36px,6vw,52px)}
 const $ = id => document.getElementById(id);
 const API = 'https://script.google.com/macros/s/AKfycbzzZS0EiK2mgBuZZ56rRbWbRAhnyCMnfE88iTFNN9dP7y_glgriVrvsVutGQeJ9-pp9ig/exec';
 const TOTAL = 96;
-/* The plan. g = page goal, t = minutes, l = what she'll learn, no g = catch-up week */
+/* The plan. g = page goal, t = minutes, l = what she'll learn, no g = a place to rest */
 const W = [
   {n:'Landing Beach', c:'Introduction', r:'Read pages 1 to 8.', g:8, t:20, land:'#ffe08a', l:['Who the two dads are, and how differently they see money','What "financial literacy" means','Why school is only one of the places you learn']},
   {n:'Brainwave Bay', c:'Chapter 1: A New Way of Learning', r:'Read pages 11 to 22.', g:12, t:35, land:'#5fd35a', l:['The many different ways a person can be smart','How you learn best','Why "How can I afford it?" beats "I can\'t afford it"']},
@@ -209,22 +217,25 @@ const W = [
   {n:'Workshop Woods', c:'Chapter 3: Work to Learn, Not to Earn', r:'Read pages 35 to 40.', g:6, t:20, land:'#2fae57', l:['What the author got out of a boring first job','How to speak up without letting anger take over','Why always wanting more stuff keeps people chasing money']},
   {n:'Robot Works', c:'Chapter 4: My Money Works for Me', r:'Read pages 41 to 44.', g:4, t:20, land:'#dfeaff', l:['How two kids turned unsold comic books into a business',"How a business can earn money when you're not there",'How to spot opportunities around you']},
   {n:'Mint Mines', c:'Chapter 5: Create Money', r:'Read pages 45 to 52.', g:8, t:25, land:'#dfeaff', l:['The three kinds of income','The difference between an asset and a liability','What a "doodad" is']},
-  {n:'Campfire Cove', c:'Catch-up week', land:'#5fd35a'},
+  {n:'Campfire Cove', c:'Rest stop', land:'#5fd35a'},
   {n:'Cash Flow Falls', c:"Chapter 6: It's All About Cash Flow", r:'Read pages 53 to 62.', g:10, t:25, land:'#5fd35a', l:['How to read a simple financial statement','How to make one for yourself','How to find out where your money goes']},
   {n:'Arcade Town', c:'Chapter 7: Play Games to Learn', r:'Read pages 63 to 74.', g:12, t:35, land:'#5fd35a', l:['What Monopoly can teach you about real money','What the "Rat Race" and the "Fast Track" are','Money "field trips" to try, like planning a week of groceries']},
   {n:'Market Square', c:'Chapter 8: Moneymaking Opportunities for Teens', r:'Read pages 77 to 86.', g:10, t:30, land:'#2fae57', l:['Jobs and small businesses teens can try','What makes a trade of time for money fair','What a mentor does, and how to find one']},
   {n:'Asset Peak', c:'Chapter 9: Managing Your Assets', r:'Read pages 87 to 94.', g:8, t:25, land:'#2fae57', l:['How to split money into three piggy banks','What to ask at a bank','What "pay yourself first" means']},
   {n:'Debt Dungeon', c:'Chapter 10: Managing Your Debt', r:'Read pages 95 to 102, including the conclusion.', g:8, t:25, land:'#ffc65c', l:['The difference between good debt and bad debt','Why paying only the minimum on a credit card costs so much','Why the people you spend time with matter']},
-  {n:'Sunset Harbor', c:'Catch-up week and finish line', land:'#ffc65c'}
+  {n:'Sunset Harbor', c:'Finish line', land:'#ffc65c'}
 ];
 const READ = W.map((w,i)=>w.g?i:-1).filter(i=>i>=0);
-/* Dates, local time. Week 1 starts Monday, January 4, 2027 */
-const day = n => new Date(2027,0,4+n);
-const M = ['January','February','March','April'];
-const span = i => { const a=day(i*7), b=day(i*7+6);
-  return `${M[a.getMonth()]} ${a.getDate()} to ${a.getMonth()===b.getMonth()?'':M[b.getMonth()]+' '}${b.getDate()}`; };
-const nowWeek = () => { const t=new Date(); for(let i=0;i<13;i++) if(t>=day(i*7)&&t<day(i*7+7)) return i; return t<day(0)?-1:13; };
-/* Art: one landmark per week on a 100 x 100 tile */
+/* The plan has no fixed weeks. The next chapter is the first one not done, and the finish date follows her: one chapter a week from the last one she finished, or from January 4 before she starts */
+const START = new Date(2027,0,4);
+const plus = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const nextUp = () => READ.find(i=>!S.d[i]) ?? 12;
+const finishBy = () => {
+  const n = READ.filter(i=>!S.d[i]).length, last = Math.max(...S.c);
+  const planned = last ? plus(new Date(last),7*n) : plus(START,7*n-1), soonest = plus(new Date(),7*(n-1));
+  return (planned>soonest?planned:soonest).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+};
+/* Art: one landmark per stop on a 100 x 100 tile */
 const Y='#ffd91a', K='#1b1147', P='#ff3d9a', C='#35d0f5', R='#ff5a3c', V='#7a3cf0', O='#ffb01f';
 const coin=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${Y}"/>`;
 const ART = [
@@ -269,7 +280,7 @@ const seg = (p,i) => { const a=p[i-1]||p[i], b=p[i], c=p[i+1], d=p[i+2]||c;
 /* Coins for the prize jar: a full pile that slides up as she reads */
 $('coins').innerHTML = `<rect x="0" y="36" width="100" height="90" fill="#f0b400"/>` + [0,1,2,3,4,5,6].map(r=>[0,1,2,3,4,5].map(c=>`<circle cx="${6+c*18+(r%2?9:0)}" cy="${34+r*13+(c*7+r*3)%5}" r="10" fill="#ffd91a" stroke="#0f0647" stroke-width="2.5"/>`).join('')).join('');
 
-/* Quizzes, by week. Each one: question, answers with the right one first, explanation */
+/* Quizzes, by stop on the map. Each one: question, answers with the right one first, explanation */
 const QUIZ = {
 0:[
   ["Who was \"rich dad\"?", ["The father of the author's best friend, Mike", "The author's own father", "A teacher at the school the author went to"], "Rich dad was Mike's father. The author calls his own father \"poor dad.\""],
@@ -366,11 +377,11 @@ const QUIZ = {
 ]
 };
 const need = i => Math.ceil(QUIZ[i].length*.8);
-/* State: p = pages logged, q = best quiz score, d = chapter done (quiz passed), t = last save time */
-let S = {p:[], q:[], d:[], t:0}, sel = 0;
+/* State: p = pages logged, q = best quiz score, d = chapter done (quiz passed), c = when it was finished, t = last save time */
+let S = {p:[], q:[], d:[], c:[], t:0}, sel = 0, touched = false;
 const whole = (n,max) => Math.max(0,Math.min(max,Math.trunc(+n)||0));
 const doneBy = q => W.map((w,i)=>w.g&&q[i]>=need(i)?1:0);
-const clean = o => { const q=W.map((w,i)=>w.g?whole(o?.q?.[i],QUIZ[i].length):0); return {p:W.map((w,i)=>w.g?whole(o?.p?.[i],99):0), q, d:doneBy(q), t:+o?.t||0}; };
+const clean = o => { const q=W.map((w,i)=>w.g?whole(o?.q?.[i],QUIZ[i].length):0); return {p:W.map((w,i)=>w.g?whole(o?.p?.[i],99):0), q, d:doneBy(q), c:W.map((w,i)=>w.g&&+o?.c?.[i]||0), t:+o?.t||0}; };
 const leftBefore = i => READ.filter(k=>k<i&&!S.d[k]);
 const passed = i => W[i].g ? S.d[i] : !leftBefore(i).length;
 /* On this device: the code from the link, the last known progress, and changes not yet confirmed as saved */
@@ -385,7 +396,7 @@ const call = async save => {
   const o = await r.json(); if(o.error) throw Object.assign(new Error(o.error),{code:o.error}); return o;
 };
 const take = o => { S = clean(o); box.set('state',S); if(typeof o.name==='string'&&o.name) $('title').textContent = document.title = o.name+"'s money quest"; overlay(); };
-const overlay = () => { for(const i in unsent) [S.p[i],S.q[i]] = unsent[i]; S.d = doneBy(S.q); };
+const overlay = () => { for(const i in unsent) [S.p[i],S.q[i]] = unsent[i]; S.d = doneBy(S.q); S.c = S.c.map((c,i)=>S.d[i]?c||Date.now():0); };
 const showSaved = () => { const n=Object.keys(unsent).length;
   $('saved').textContent = state==='code' ? 'This link is incomplete, so nothing will save. Ask for the full link.' :
     state==='failed' ? (n?'Not saved yet. Check your internet. Trying again soon.':"Can't load your progress. Check your internet. Trying again soon.") :
@@ -397,7 +408,7 @@ const sync = async () => {
   try {
     const o = await call(list.length?list:undefined);
     for(const i in sent) if(unsent[i]===sent[i]) delete unsent[i];
-    box.set('changes',unsent); state='ok'; wait=2000; take(o);
+    box.set('changes',unsent); state='ok'; wait=2000; take(o); if(!touched) sel=nextUp();
     if(Object.keys(unsent).length) timer=setTimeout(sync,300);
   } catch(e) {
     if(e.code==='code') state='code'; else { state='failed'; timer=setTimeout(sync,wait); wait=Math.min(wait*2,60000); }
@@ -419,9 +430,11 @@ const drawMap = () => {
     ${m.dec.map(d=>`<g transform="translate(${d[1]} ${d[2]}) scale(${s})">${DEC[d[0]]}</g>`).join('')}</svg>` +
     W.map((w,i)=>`<button type="button" class="stop" data-i="${i}" style="left:${m.pts[i][0]/m.w*100}%;top:${m.pts[i][1]/m.h*100}%">${art(i)}<b>${w.n}</b><u>${CHECK}</u></button>`).join('');
 };
-$('list').innerHTML = W.map((w,i)=>`<li${w.g?'':' style="grid-template-columns:minmax(0,1fr)"'}><button type="button" class="go" data-i="${i}">${art(i)}<span><span>Week ${i+1}, ${span(i)}</span><strong>${w.c}</strong><span class="num"></span></span></button>${w.g?`<button type="button" class="tick" data-t="${i}"><i>${CHECK}</i><b>Quiz</b></button>`:''}</li>`).join('');
+const rows = W.map((w,i)=>{ if(!w.g) return null; const li=document.createElement('li');
+  li.innerHTML = `<button type="button" class="go" data-i="${i}">${art(i)}<span><em class="tag" style="font-style:normal">Up next</em><span>${w.r.match(/pages \d+ to \d+/)[0].replace('p','P')}, about ${w.t} minutes</span><strong>${w.c}</strong><span class="num"></span></span></button><button type="button" class="tick" data-t="${i}"><i>${CHECK}</i><b>Quiz</b></button>`; return li; });
+let placed = '';
 const paint = () => {
-  const now = nowWeek(), pages = S.p.reduce((a,b)=>a+b,0), done = READ.filter(i=>S.d[i]).length;
+  const now = nextUp(), pages = S.p.reduce((a,b)=>a+b,0), done = READ.filter(i=>S.d[i]).length;
   $('pageCount').textContent = `${pages} of ${TOTAL}`;
   $('pageBar').firstElementChild.style.width = Math.min(100,pages/TOTAL*100)+'%';
   $('pageBar').setAttribute('aria-valuenow',Math.min(TOTAL,pages));
@@ -432,28 +445,38 @@ const paint = () => {
   $('jar').setAttribute('aria-label',`Money jar, ${full}% full`);
   $('chapCount').textContent = `${done} of ${READ.length}`;
   $('status').textContent = done===READ.length ? 'Quest complete. You earned $100 to invest!' :
-    now<0 ? 'Starts Monday, January 4. You can read ahead.' : now>12 ? `${READ.length-done} left to finish the map` : `This week: ${W[now].n}`;
+    `At one chapter a week, you'll finish around ${finishBy()}.`;
+  const away = S.t && pages && Date.now()-S.t>10*864e5;
+  $('calm').style.display = done===READ.length?'none':'';
+  $('calmHead').textContent = away?'Welcome back!':"Busy at school? That's okay.";
+  $('calmText').textContent = away?"You didn't miss anything. The plan waited for you, so just pick up where you left off.":"Don't worry if you fall behind. This plan moves with you, and your $100 will be waiting when you finish.";
   document.querySelectorAll('.stop').forEach((b,i)=>{
     b.classList.toggle('done',!!(W[i].g&&S.d[i])); b.classList.toggle('now',i===now);
     b.setAttribute('aria-current',i===sel);
-    b.setAttribute('aria-label',`Week ${i+1}, ${W[i].n}. ${W[i].c}${W[i].g&&S.d[i]?', done':''}${i===now?', this week':''}`);
+    b.setAttribute('aria-label',`${W[i].n}. ${W[i].c}${W[i].g&&S.d[i]?', done':''}${i===now&&W[i].g?', up next':''}`);
   });
   document.querySelectorAll('.trail').forEach((t,i)=>t.setAttribute('stroke',passed(i)?Y:'#fff'));
-  [...$('list').children].forEach((li,i)=>{
-    const w=W[i]; li.classList.toggle('done',!!(w.g&&S.d[i])); li.classList.toggle('now',i===now);
-    li.querySelector('.num').textContent = w.g ? `${S.p[i]} of ${w.g} pages`+(S.q[i]?`, quiz ${S.q[i]} of ${QUIZ[i].length}`:'') : 'Finish anything left, or rest';
-    li.querySelector('.tick')?.setAttribute('aria-label',(S.d[i]?'Done. Take the quiz again: ':'Take the quiz: ')+w.c);
+  /* Chapters still to read come first, in order. Finished ones move to the end */
+  const order = S.d.join('');
+  if(order!==placed){ placed=order; READ.forEach(i=>$(S.d[i]?'doneList':'list').append(rows[i])); }
+  $('todoHead').style.display = done===READ.length?'none':''; $('doneHead').style.display = done?'':'none';
+  READ.forEach(i=>{
+    const w=W[i], li=rows[i]; li.classList.toggle('done',!!S.d[i]); li.classList.toggle('now',i===now);
+    li.querySelector('.tag').style.display = i===now?'':'none';
+    li.querySelector('.num').textContent = `${S.p[i]} of ${w.g} pages`+(S.q[i]?`, quiz ${S.q[i]} of ${QUIZ[i].length}`:'');
+    li.querySelector('.tick').setAttribute('aria-label',(S.d[i]?'Done. Take the quiz again: ':'Take the quiz: ')+w.c);
   });
   /* Mission card */
   const w=W[sel];
-  $('when').textContent = `Week ${sel+1}, ${span(sel)}`;
+  $('when').style.display = w.g?'':'none'; $('when').textContent = S.d[sel]?'Done':sel===now?'Up next':'Coming up'; $('when').classList.toggle('quiet',sel!==now);
   $('place').textContent = w.n; $('chapter').textContent = w.c;
   if($('scene').dataset.i!==String(sel)){ $('scene').innerHTML=art(sel); $('scene').dataset.i=sel; $('scene').style.setProperty('--ground',w.land); }
   $('learn').style.display = w.l?'':'none';
   $('learn').lastElementChild.innerHTML = (w.l||[]).map(t=>`<li>${t}</li>`).join('');
-  const L = w.g?[]:leftBefore(sel);
-  $('todo').textContent = w.g ? `${w.r} Plan on about ${w.t} minutes, split into two short sessions.` :
-    L.length ? (now>=sel?'Still open. Tap one to finish it:':'No new chapter this week. Use it to finish anything still open:') : 'Nothing left to catch up on. Enjoy the week off.';
+  const left = READ.length-done;
+  $('todo').textContent = w.g ? `${w.r} It takes about ${w.t} minutes. Split it up any way you like.` :
+    sel===12 ? (left?`${left} ${left===1?'chapter':'chapters'} to go. Take your time getting here.`:'You made it! You finished the whole book.') :
+    'This is about halfway. You can take a break here, or anywhere on the map. The plan will wait for you.';
   $('log').hidden = $('quizBox').hidden = !w.g;
   $('log').style.display = w.g?'':'none'; $('quizBox').style.display = w.g?'':'none';
   if(w.g){
@@ -464,11 +487,9 @@ const paint = () => {
     $('quizBtn').textContent = S.d[sel]?'Take it again':S.q[sel]?'Try the quiz again':'Take the quiz';
     $('quizNote').textContent = S.d[sel] ? `Chapter done! Best quiz score: ${S.q[sel]} of ${n}` : `Get ${need(sel)} of ${n} right to finish this chapter.`+(S.q[sel]?` Best so far: ${S.q[sel]}.`:'');
   }
-  $('left').hidden = !L.length; $('left').style.display = L.length?'':'none';
-  $('left').innerHTML = L.map(i=>`<button type="button" data-i="${i}">Week ${i+1}: ${W[i].c}</button>`).join('');
   showSaved();
 };
-const commit = i => { mark(i); paint(); };
+const commit = i => { touched=true; mark(i); paint(); };
 const setPages = n => { S.p[sel]=whole(n,99); };
 
 /* The quiz. Questions and answers are shuffled on every try, and a wrong answer shows the right one */
@@ -496,19 +517,19 @@ const answer = (t,o,again) => {
 };
 const finish = () => {
   const {i,got}=run, n=run.qs.length, pass=got>=need(i), first=pass&&!S.d[i]; run.over=true;
-  if(got>S.q[i]){ S.q[i]=got; S.d=doneBy(S.q); if(S.d[i]) S.p[i]=Math.max(S.p[i],W[i].g); commit(i); }
+  if(got>S.q[i]){ S.q[i]=got; S.d=doneBy(S.q); if(S.d[i]){ S.p[i]=Math.max(S.p[i],W[i].g); S.c[i]=S.c[i]||Date.now(); } commit(i); }
+  run.moveOn=first;
   const all=READ.every(k=>S.d[k]), h=make('h2',pass?(all?'You finished the whole book!':'You passed!'):S.d[i]?'Good practice!':'Almost there!'), b=$('qbody'); h.id='qhead'; h.tabIndex=-1;
   b.replaceChildren(h,make('p',`${got} of ${n}`,'score'));
-  b.append(make('p',pass ? (all?'Your money jar is full. You earned $100 to invest!':first?`This chapter is done, and your money jar is now ${$('jarText').textContent}.`:'This chapter was already done. Nice practice.') : S.d[i] ? `This chapter still counts as done. Your best score is ${S.q[i]} of ${n}.` : `You need ${need(i)} of ${n} to finish this chapter. Try again as many times as you want.`));
+  b.append(make('p',pass ? (all?'Your money jar is full. You earned $100 to invest!':first?`This chapter is done, and your money jar is now ${$('jarText').textContent}. Next is ${W[nextUp()].c}, whenever you're ready.`:'This chapter was already done. Nice practice.') : S.d[i] ? `This chapter still counts as done. Your best score is ${S.q[i]} of ${n}.` : `You need ${need(i)} of ${n} to finish this chapter. Try again as many times as you want.`));
   if(run.missed.length){ const u=make('ul'); run.missed.forEach(q=>u.append(make('li',q))); b.append(make('p','Look these up in the book:'),u); }
   const go=make('button',pass?'Back to the map':'Try again','chunky'); go.type='button'; go.onclick=()=>pass?$('quiz').close():openQuiz(i); b.append(go);
   if(first){ $('scene').classList.remove('pop'); void $('scene').offsetWidth; $('scene').classList.add('pop'); }
   $('quiz').scrollTop=0;
 };
-const pick = (i,scroll) => { sel=i; paint(); if(scroll) $('mission').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); };
+const pick = (i,scroll) => { touched=true; sel=i; paint(); if(scroll) $('mission').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); };
 $('map').addEventListener('click',e=>{const b=e.target.closest('.stop'); if(b) pick(+b.dataset.i,true);});
-$('list').addEventListener('click',e=>{const t=e.target.closest('.tick'), g=e.target.closest('.go'); if(t) openQuiz(+t.dataset.t); else if(g) pick(+g.dataset.i,true);});
-$('left').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) pick(+b.dataset.i);});
+$('path').addEventListener('click',e=>{const t=e.target.closest('.tick'), g=e.target.closest('.go'); if(t) openQuiz(+t.dataset.t); else if(g) pick(+g.dataset.i,true);});
 $('less').addEventListener('click',()=>{setPages(S.p[sel]-1);commit(sel);});
 $('more').addEventListener('click',()=>{setPages(S.p[sel]+1);commit(sel);});
 $('pages').addEventListener('input',e=>{ if(e.target.value==='') return; setPages(+e.target.value); commit(sel); });
@@ -516,12 +537,13 @@ $('pages').addEventListener('change',e=>{ setPages(+e.target.value); commit(sel)
 $('pages').addEventListener('focus',e=>e.target.select());
 $('quizBtn').addEventListener('click',()=>openQuiz(sel));
 $('qclose').addEventListener('click',()=>$('quiz').close());
+$('quiz').addEventListener('close',()=>{ if(run?.moveOn){ run.moveOn=false; pick(nextUp(),true); } });
 wideQ.addEventListener('change',()=>{drawMap();paint();});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ paint(); sync(); } });
 addEventListener('online',sync);
 S = clean(box.get('state'));
 { const u=box.get('changes')||{}; for(const i of READ) if(Array.isArray(u[i])) unsent[i]=[whole(u[i][0],99),whole(u[i][1],QUIZ[i].length)]; overlay(); }
-{ const n=nowWeek(); sel = n<0?0 : n>12?(READ.find(i=>!S.d[i])??12) : n; }
+sel = nextUp();
 drawMap(); paint(); sync();
 }
 </script>
