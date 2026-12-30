@@ -25,20 +25,38 @@ button{cursor:pointer;touch-action:manipulation}
 <body>
 <style>
 header{background:var(--deep);padding:22px 0 40px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),0 100%)}
-header .wrap{display:grid;gap:16px 40px;grid-template-columns:minmax(0,1fr)}
+header .wrap{display:grid;gap:16px 20px;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.prize{margin-top:10px;font-family:"Lilita One",Rubik,Impact,sans-serif;font-size:21px;line-height:1.2;color:var(--sun)}
+.jar{text-align:center;font-weight:700;font-size:14px;line-height:1.2}
+.jar svg{display:block;width:104px;height:125px;margin-bottom:4px;overflow:visible}
+#coins{transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
 h1{font-size:clamp(36px,6vw,52px)}
-.hud{display:grid;gap:10px;align-content:end}
+.hud{display:grid;gap:10px;grid-column:1/-1}
 .hud div{display:flex;justify-content:space-between;gap:12px;font-weight:500}
 .bar{height:20px;border-radius:10px;background:#0f0647;border:3px solid #0f0647;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:7px;background:var(--sun);transition:width .5s}
-@media(min-width:760px){header .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media(min-width:760px){header .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;column-gap:36px;align-items:center}.hud{grid-column:2;grid-row:1}.jar{grid-column:3;grid-row:1}.jar svg{width:120px;height:144px}}
 </style>
 <header>
   <div class="wrap">
     <div>
       <h1 id="title">Money quest</h1>
       <p style="margin-top:8px">Rich Dad Poor Dad for Teens, January 4 to April 4, 2027</p>
-      <p id="status" style="margin-top:4px;font-weight:500;color:var(--sun)"></p>
+      <p class="prize">Prize: $100 to invest when you finish the book</p>
+      <p id="status" style="margin-top:6px;font-weight:500"></p>
+    </div>
+    <div class="jar" id="jar" role="img" aria-label="Money jar, 0% full">
+      <svg viewBox="0 0 100 120" aria-hidden="true">
+        <defs><clipPath id="glass"><path d="M22 26h56c2 8 14 12 14 26v48c0 9-6 15-15 15H23c-9 0-15-6-15-15V52c0-14 12-18 14-26z"/></clipPath></defs>
+        <path d="M22 26h56c2 8 14 12 14 26v48c0 9-6 15-15 15H23c-9 0-15-6-15-15V52c0-14 12-18 14-26z" fill="#bfe6ff"/>
+        <g clip-path="url(#glass)"><g id="coins" style="transform:translateY(92px)"></g></g>
+        <path d="M22 26h56c2 8 14 12 14 26v48c0 9-6 15-15 15H23c-9 0-15-6-15-15V52c0-14 12-18 14-26z" fill="none" stroke="#0f0647" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M18 56v32" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+        <rect x="17" y="10" width="66" height="16" rx="5" fill="#ff3d9a" stroke="#0f0647" stroke-width="4"/>
+        <rect x="26" y="66" width="48" height="26" rx="6" fill="#fff" stroke="#0f0647" stroke-width="3"/>
+        <text x="50" y="85.5" text-anchor="middle" font-family="Lilita One,Rubik,Impact,sans-serif" font-size="19" fill="#1b1147">$100</text>
+      </svg>
+      <span id="jarText">0% full</span>
     </div>
     <div class="hud">
       <div><span>Pages read</span><span id="pageCount">0 of 96</span></div>
@@ -214,6 +232,9 @@ const DEC = {
 };
 const seg = (p,i) => { const a=p[i-1]||p[i], b=p[i], c=p[i+1], d=p[i+2]||c;
   return `M${b}C${[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6]} ${[c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6]} ${c}`; };
+/* Coins for the prize jar: a full pile that slides up as she reads */
+$('coins').innerHTML = `<rect x="0" y="36" width="100" height="90" fill="#f0b400"/>` + [0,1,2,3,4,5,6].map(r=>[0,1,2,3,4,5].map(c=>`<circle cx="${6+c*18+(r%2?9:0)}" cy="${34+r*13+(c*7+r*3)%5}" r="10" fill="#ffd91a" stroke="#0f0647" stroke-width="2.5"/>`).join('')).join('');
+
 /* State: p = pages logged, d = chapter done, a = pages filled in by the tick, t = last save time */
 let S = {p:Array(13).fill(0), d:Array(13).fill(0), a:Array(13).fill(0), t:0}, sel = 0;
 const clean = o => ({p:W.map((w,i)=>w.g?Math.max(0,Math.min(99,Math.trunc(+o?.p?.[i])||0)):0), d:W.map((w,i)=>w.g&&o?.d?.[i]?1:0), a:W.map((w,i)=>w.g&&o?.a?.[i]?1:0), t:+o?.t||0});
@@ -271,8 +292,13 @@ const paint = () => {
   $('pageCount').textContent = `${pages} of ${TOTAL}`;
   $('pageBar').firstElementChild.style.width = Math.min(100,pages/TOTAL*100)+'%';
   $('pageBar').setAttribute('aria-valuenow',Math.min(TOTAL,pages));
+  /* The jar is full only when every chapter is done */
+  const full = done===READ.length ? 100 : Math.min(99,Math.floor(READ.reduce((a,i)=>a+(S.d[i]?W[i].g:Math.min(S.p[i],W[i].g)),0)/TOTAL*100));
+  $('coins').style.transform = `translateY(${full?(100-full)*.86:92}px)`;
+  $('jarText').textContent = full===100 ? 'Full!' : full+'% full';
+  $('jar').setAttribute('aria-label',`Money jar, ${full}% full`);
   $('chapCount').textContent = `${done} of ${READ.length}`;
-  $('status').textContent = done===READ.length ? 'Quest complete. You finished the whole book!' :
+  $('status').textContent = done===READ.length ? 'Quest complete. You earned $100 to invest!' :
     now<0 ? 'Starts Monday, January 4. You can read ahead.' : now>12 ? `${READ.length-done} left to finish the map` : `This week: ${W[now].n}`;
   document.querySelectorAll('.stop').forEach((b,i)=>{
     b.classList.toggle('done',!!(W[i].g&&S.d[i])); b.classList.toggle('now',i===now);
