@@ -475,7 +475,7 @@ const paint = () => {
   $('learn').lastElementChild.innerHTML = (w.l||[]).map(t=>`<li>${t}</li>`).join('');
   const left = READ.length-done;
   $('todo').textContent = w.g ? `${w.r} It takes about ${w.t} minutes. Split it up any way you like.` :
-    sel===12 ? (left?`${left} ${left===1?'chapter':'chapters'} to go. Take your time getting here.`:'You made it! You finished the whole book.') :
+    sel===12 ? (left?`${left} ${left===1?'chapter':'chapters'} to go. Take your time getting here.`:"Congratulations! You finished your first book on personal finance. Now let's invest those $100 and turn them into $1000! (or more!)") :
     'This is about halfway. You can take a break here, or anywhere on the map. The plan will wait for you.';
   $('log').hidden = $('quizBox').hidden = !w.g;
   $('log').style.display = w.g?'':'none'; $('quizBox').style.display = w.g?'':'none';
