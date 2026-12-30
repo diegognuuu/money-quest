@@ -226,13 +226,13 @@ const W = [
   {n:'Sunset Harbor', c:'Finish line', land:'#ffc65c'}
 ];
 const READ = W.map((w,i)=>w.g?i:-1).filter(i=>i>=0);
-/* The plan has no fixed weeks. The next chapter is the first one not done, and the finish date follows her: one chapter a week from the last one she finished, or from January 4 before she starts */
+/* The plan has no fixed weeks. The next chapter is the first one not done. The finish date is the minutes of reading left at 30 minutes a week, counted from her last save, or from January 4 before she starts */
 const START = new Date(2027,0,4);
 const plus = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const nextUp = () => READ.find(i=>!S.d[i]) ?? 12;
 const finishBy = () => {
-  const n = READ.filter(i=>!S.d[i]).length, last = Math.max(...S.c);
-  const planned = last ? plus(new Date(last),7*n) : plus(START,7*n-1), soonest = plus(new Date(),7*(n-1));
+  const mins = READ.reduce((sum,i)=>sum+(S.d[i]?0:Math.max(5,W[i].t*(1-Math.min(S.p[i],W[i].g)/W[i].g))),0), days = Math.ceil(mins/30*7);
+  const planned = S.p.some(x=>x) ? plus(new Date(S.t||Date.now()),days) : plus(START,days-1), soonest = plus(new Date(),Math.max(0,days-7));
   return (planned>soonest?planned:soonest).toLocaleDateString('en-US',{month:'long',day:'numeric'});
 };
 /* Art: one landmark per stop on a 100 x 100 tile */
@@ -445,7 +445,7 @@ const paint = () => {
   $('jar').setAttribute('aria-label',`Money jar, ${full}% full`);
   $('chapCount').textContent = `${done} of ${READ.length}`;
   $('status').textContent = done===READ.length ? 'Quest complete. You earned $100 to invest!' :
-    `At one chapter a week, you'll finish around ${finishBy()}.`;
+    `At 30 minutes a week, you'll finish around ${finishBy()}.`;
   const away = S.t && pages && Date.now()-S.t>10*864e5;
   $('calm').style.display = done===READ.length?'none':'';
   $('calmHead').textContent = away?'Welcome back!':"Busy at school? That's okay.";
